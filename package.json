@@ -70,7 +70,7 @@
     "@types/d3": "^7.4.3",
     "@types/node": "24",
     "d3": "^7.9.0",
-    "effection": "https://pkg.pr.new/effection@00ef0d7",
+    "effection": "^4.3.0",
     "expect": "^30.2.0",
     "lightningcss": "^1.31.1",
     "oxfmt": "^0.34.0",
