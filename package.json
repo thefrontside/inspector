@@ -46,7 +46,8 @@
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "fmt": "oxfmt",
-    "fmt:check": "oxfmt --check"
+    "fmt:check": "oxfmt --check",
+    "covector": "covector"
   },
   "dependencies": {
     "@ark/util": "^0.56.0",
@@ -69,6 +70,7 @@
     "@shoelace-style/shoelace": "^2.20.1",
     "@types/d3": "^7.4.3",
     "@types/node": "24",
+    "covector": "^0.13.2",
     "d3": "^7.9.0",
     "effection": "^4.3.0",
     "expect": "^30.2.0",
@@ -82,5 +84,15 @@
   "peerDependencies": {
     "effection": "^4.1.1"
   },
-  "packageManager": "pnpm@9.15.9"
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "11.29.1"
+    },
+    "runtime": {
+      "name": "node",
+      "version": "24.x",
+      "onFail": "error"
+    }
+  }
 }

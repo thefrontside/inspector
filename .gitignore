@@ -19,6 +19,7 @@ dist/
 
 # Environment files
 .env.local
+/ui/**/*.local
 
 # Playwright test and report artifacts
 /test-results

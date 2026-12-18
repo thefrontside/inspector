@@ -1,0 +1,25 @@
+name: Covector Comment
+
+on:
+  workflow_run:
+    workflows: [Covector Status]
+    types: [completed]
+
+permissions:
+  actions: read
+  pull-requests: write
+
+jobs:
+  comment:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      (github.event.workflow_run.head_repository.full_name != github.repository ||
+      github.event.workflow_run.actor.login == 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post Covector comment from artifact
+        uses: jbolda/covector/packages/action@covector-v0
+        with:
+          token: ${{ github.token }}
+          command: status

@@ -11,13 +11,11 @@ jobs:
     name: Publish Previews
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v6
-        with:
-          node-version-file: .node-version
+          persist-credentials: false
+      - uses: jdx/mise-action@v5
 
       - run: pnpm install --frozen-lockfile
 
@@ -25,4 +23,4 @@ jobs:
         run: pnpm build
 
       - name: Publish previews
-        run: pnpx pkg-pr-new publish --pnpm
+        run: pnpm dlx pkg-pr-new publish --pnpm
