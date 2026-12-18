@@ -6,8 +6,11 @@ Welcome! This document explains how to get started working on the Inspector.
 
 ### Install deps (from repo root):
 
+Note the team generally uses `mise` which pulls versions from `devEngines` in the `package.json`.
+
 ```shell
-pnpm install
+mise install
+mise exec -- pnpm install
 ```
 
 ### Run the inspector locally:

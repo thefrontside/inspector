@@ -1,0 +1,23 @@
+{
+  "gitSiteUrl": "https://github.com/thefrontside/inspector/",
+  "changeTags": {
+    "feat": "New Features",
+    "enhance": "Enhancements",
+    "bug": "Bug Fixes",
+    "deps": "Dependencies"
+  },
+  "packages": {
+    "@effectionx/inspector": {
+      "path": ".",
+      "version": true,
+      "getPublishedVersion": {
+        "use": "fetch:check",
+        "options": {
+          "url": "https://registry.npmjs.org/${ pkg.pkg }/${ pkg.pkgFile.version }"
+        }
+      },
+      "prepublish": "pnpm build",
+      "publish": "pnpm stage publish --access public"
+    }
+  }
+}

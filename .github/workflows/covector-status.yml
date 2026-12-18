@@ -1,0 +1,25 @@
+name: Covector Status
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Report pending changes
+        uses: jbolda/covector/packages/action@covector-v0
+        with:
+          token: ${{ github.token }}
+          command: status
+          comment: true
