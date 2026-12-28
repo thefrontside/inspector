@@ -1,9 +1,10 @@
 import { beforeEach, describe, it } from "@effectionx/bdd";
 import { strict as assert } from "node:assert";
+import { findPackageJSON } from "node:module";
 import { createServer } from "node:net";
-import { mkdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
-import { call, spawn, until, withResolvers, type Yielded } from "effection";
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { call, ensure, spawn, until, withResolvers, type Yielded } from "effection";
 import { exec } from "@effectionx/process";
 import { fs } from "./fs.ts";
 
@@ -211,6 +212,53 @@ function childrenDestroyedBeforeMain(events: Array<Record<string, any>>): boolea
 }
 
 describe("inspector child process", () => {
+  it("records a Node app with its own Effection install and no Inspector dependency", function* () {
+    const tmpDir = join(process.cwd(), "tmp");
+    yield* until(mkdir(tmpDir, { recursive: true }));
+    const cwd = yield* until(mkdtemp(join(tmpDir, "inspector-consumer-")));
+    yield* ensure(function* () {
+      yield* until(rm(cwd, { recursive: true, force: true }));
+    });
+
+    const effectionPackage = findPackageJSON("effection", import.meta.url);
+    assert(effectionPackage);
+    yield* until(
+      cp(dirname(effectionPackage), join(cwd, "node_modules", "effection"), {
+        recursive: true,
+      }),
+    );
+    yield* until(writeFile(join(cwd, "package.json"), '{"type":"module"}'));
+    yield* until(
+      writeFile(
+        join(cwd, "program.mjs"),
+        `
+      import { main } from "effection";
+      await main(function* () { console.log("consumer program ran"); });
+    `,
+      ),
+    );
+
+    const port = yield* call(getAvailablePort);
+    const inspector = yield* exec(process.execPath, {
+      arguments: [
+        join(process.cwd(), "cli", "index.ts"),
+        "--inspect-port",
+        String(port),
+        "--inspect-record",
+        "recording.json",
+        "program.mjs",
+      ],
+      cwd,
+    });
+
+    const status = yield* inspector.join();
+    assert.equal(status.code, 0);
+    const recording = JSON.parse(yield* until(readFile(join(cwd, "recording.json"), "utf8")));
+    assert.match(recording.diagnostics.stdout, /consumer program ran/);
+    assert(recording.frames.length > 0);
+    assert(recording.events.length > 0);
+  });
+
   describe("with program through completion", () => {
     let tmpDir: string;
     let outFile: string;
