@@ -7,13 +7,20 @@ Helpers to inspect an effection tree. These utilities can be used through `npx` 
 When the package is installed as a dev dependency the binary is available in
 `node_modules/.bin/inspector`; you can also invoke it directly with npx:
 
-```bash
+```shell
 npx @effectionx/inspector [options] <command> [args]
 # or when installed as a dev dependency
 inspector [options] <command> [args]
 ```
 
-Use `npx @effectionx/inspector help` to explore available commands. Typically you will run to inspector in "live" mode or "record" more.
+Use `npx @effectionx/inspector --help` to explore available commands. Typically you will run to inspector in "live" mode or "record" more.
+
+Works with `pnpm` and `yarn` as well.
+
+```shell
+pnpm dlx @effectionx/inspector --inspect-pause program.ts
+yarn dlx @effectionx/inspector --inspect-pause program.ts
+```
 
 Under the hood the CLI chooses which binary to execute based on the `--runtime` option or, if you omit that, it will guess from the process that started the CLI, either `node`, `deno`, or `bun`.
 

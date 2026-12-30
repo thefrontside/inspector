@@ -1,5 +1,8 @@
 import type { ExecOptions } from "@effectionx/process";
+import * as nodeModule from "node:module";
+import { resolve } from "node:path";
 import process from "node:process";
+import { pathToFileURL } from "node:url";
 import type { RunType } from "./run.ts";
 
 export type Runtime = "node" | "deno" | "bun";
@@ -8,6 +11,19 @@ function hasLoaderSpecified(packageName: string) {
   return (args: string[] | undefined) => {
     return !!args && args.some((imp) => imp.includes(packageName));
   };
+}
+
+function resolveNodeLoader(packageName: string): string {
+  if (packageName !== "@effectionx/inspector" || !nodeModule.findPackageJSON) return packageName;
+
+  try {
+    nodeModule.findPackageJSON(packageName, pathToFileURL(resolve("package.json")));
+    return packageName;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ERR_MODULE_NOT_FOUND") throw error;
+    const extension = import.meta.url.endsWith(".ts") ? "ts" : "js";
+    return new URL(`../node-preload.${extension}`, import.meta.url).href;
+  }
 }
 
 export function buildProcessOptions(
@@ -45,7 +61,7 @@ export function buildProcessOptions(
 
       // if the inspector loader isn't already in the list, prepend it
       if (!hasLoader(provided)) {
-        args.push("--import", config.inspectPackage);
+        args.push("--import", resolveNodeLoader(config.inspectPackage));
       }
 
       // always forward the explicit arguments the user gave
